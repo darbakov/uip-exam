@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Зачёт — Управление информатизацией предприятия</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0f1a;--surface:#1a1a2e;--card:#16213e;--accent:#0f3460;
+  --primary:#e94560;--primary-light:#ff6b81;--text:#e0e0e0;--text-dim:#8892b0;
+  --green:#00d2d3;--yellow:#feca57;--blue:#54a0ff;--purple:#a29bfe;
+  --orange:#ff9f43;--radius:12px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;overflow-x:hidden}
+
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;width:320px;height:100vh;background:var(--surface);border-right:1px solid rgba(255,255,255,.06);overflow-y:auto;z-index:100;transition:transform .3s}
+.sidebar-header{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,.06);position:sticky;top:0;background:var(--surface);z-index:2}
+.sidebar-header h2{font-size:15px;color:var(--primary);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.sidebar-header small{color:var(--text-dim);font-size:12px}
+.nav-block{padding:12px 0}
+.nav-block-title{padding:8px 20px;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);font-weight:700}
+.nav-link{display:flex;align-items:center;gap:10px;padding:8px 20px;color:var(--text-dim);text-decoration:none;font-size:13.5px;transition:all .2s;border-left:3px solid transparent;cursor:pointer}
+.nav-link:hover{background:rgba(233,69,96,.08);color:var(--text);border-left-color:var(--primary)}
+.nav-link.active{background:rgba(233,69,96,.12);color:#fff;border-left-color:var(--primary)}
+.nav-num{min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;font-size:11px;font-weight:700;background:rgba(255,255,255,.06)}
+.nav-link.active .nav-num{background:var(--primary);color:#fff}
+
+/* Progress */
+.progress-bar{margin:12px 20px;height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--orange));border-radius:3px;transition:width .5s;width:0%}
+.progress-text{padding:0 20px 8px;font-size:12px;color:var(--text-dim)}
+
+/* Main */
+.main{margin-left:320px;padding:40px 60px 80px}
+.hero{text-align:center;padding:60px 20px 50px;max-width:800px;margin:0 auto}
+.hero h1{font-size:36px;background:linear-gradient(135deg,var(--primary),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.hero p{color:var(--text-dim);font-size:16px;max-width:600px;margin:0 auto}
+
+/* Cards */
+.block-section{margin-bottom:60px}
+.block-title{font-size:22px;font-weight:700;padding:16px 24px;border-radius:var(--radius);margin-bottom:24px;display:flex;align-items:center;gap:12px}
+.block-title .icon{font-size:28px}
+.block-1 .block-title{background:linear-gradient(135deg,rgba(233,69,96,.15),rgba(233,69,96,.05));color:var(--primary-light)}
+.block-2 .block-title{background:linear-gradient(135deg,rgba(84,160,255,.15),rgba(84,160,255,.05));color:var(--blue)}
+.block-3 .block-title{background:linear-gradient(135deg,rgba(0,210,211,.15),rgba(0,210,211,.05));color:var(--green)}
+.block-4 .block-title{background:linear-gradient(135deg,rgba(162,155,254,.15),rgba(162,155,254,.05));color:var(--purple)}
+.block-5 .block-title{background:linear-gradient(135deg,rgba(255,159,67,.15),rgba(255,159,67,.05));color:var(--orange)}
+
+.question-card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);margin-bottom:20px;overflow:hidden;transition:border-color .3s}
+.question-card:hover{border-color:rgba(233,69,96,.3)}
+.question-card.learned{border-color:rgba(0,210,211,.3)}
+.question-header{padding:20px 24px;cursor:pointer;display:flex;align-items:center;gap:16px;user-select:none}
+.question-header:hover{background:rgba(255,255,255,.02)}
+.q-number{min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-weight:800;font-size:16px;flex-shrink:0}
+.block-1 .q-number{background:rgba(233,69,96,.15);color:var(--primary-light)}
+.block-2 .q-number{background:rgba(84,160,255,.15);color:var(--blue)}
+.block-3 .q-number{background:rgba(0,210,211,.15);color:var(--green)}
+.block-4 .q-number{background:rgba(162,155,254,.15);color:var(--purple)}
+.block-5 .q-number{background:rgba(255,159,67,.15);color:var(--orange)}
+.q-title{flex:1;font-size:15px;font-weight:600}
+.q-toggle{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:rgba(255,255,255,.05);transition:transform .3s;flex-shrink:0;font-size:14px;color:var(--text-dim)}
+.question-card.open .q-toggle{transform:rotate(180deg)}
+.q-check{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:2px solid rgba(255,255,255,.1);cursor:pointer;transition:all .2s;flex-shrink:0;font-size:16px}
+.q-check:hover{border-color:var(--green)}
+.q-check.checked{background:var(--green);border-color:var(--green);color:var(--bg)}
+
+.answer{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.question-card.open .answer{max-height:5000px}
+.answer-inner{padding:0 24px 24px;padding-left:80px}
+.answer-inner h4{color:var(--primary-light);font-size:14px;margin:16px 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.answer-inner p{margin-bottom:10px;color:var(--text);font-size:14.5px}
+.answer-inner ul,.answer-inner ol{margin:8px 0 12px 20px}
+.answer-inner li{margin-bottom:6px;font-size:14.5px;color:var(--text)}
+.answer-inner li::marker{color:var(--primary)}
+.answer-inner strong{color:#fff}
+.answer-inner em{color:var(--yellow);font-style:normal}
+
+.key-point{background:rgba(254,202,87,.08);border-left:3px solid var(--yellow);padding:10px 16px;border-radius:0 8px 8px 0;margin:12px 0;font-size:13.5px}
+.key-point strong{color:var(--yellow)}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+th{background:rgba(255,255,255,.06);padding:10px 14px;text-align:left;font-weight:600;color:var(--text);border:1px solid rgba(255,255,255,.06)}
+td{padding:10px 14px;border:1px solid rgba(255,255,255,.06);color:var(--text-dim)}
+
+/* Quiz mode */
+.quiz-btn{position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,var(--primary),#c0392b);color:#fff;border:none;padding:14px 28px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(233,69,96,.4);z-index:200;transition:transform .2s}
+.quiz-btn:hover{transform:scale(1.05)}
+
+.quiz-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;align-items:center;justify-content:center}
+.quiz-overlay.active{display:flex}
+.quiz-box{background:var(--surface);border-radius:16px;padding:40px;max-width:700px;width:90%;max-height:85vh;overflow-y:auto;position:relative}
+.quiz-box h3{font-size:20px;margin-bottom:8px}
+.quiz-box .q-text{color:var(--text-dim);font-size:15px;margin-bottom:24px}
+.quiz-option{display:block;width:100%;text-align:left;padding:14px 18px;margin-bottom:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;color:var(--text);font-size:14.5px;cursor:pointer;transition:all .2s}
+.quiz-option:hover{background:rgba(233,69,96,.1);border-color:var(--primary)}
+.quiz-option.correct{background:rgba(0,210,211,.15);border-color:var(--green);color:var(--green)}
+.quiz-option.wrong{background:rgba(233,69,96,.15);border-color:var(--primary);color:var(--primary-light)}
+.quiz-option.disabled{pointer-events:none}
+.quiz-next{margin-top:20px;padding:12px 28px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer;display:none}
+.quiz-close{position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text-dim);font-size:24px;cursor:pointer}
+.quiz-score{text-align:center;padding:20px}
+.quiz-score .big{font-size:64px;font-weight:800;background:linear-gradient(135deg,var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* Mobile */
+.menu-toggle{display:none;position:fixed;top:16px;left:16px;z-index:200;background:var(--surface);border:1px solid rgba(255,255,255,.1);color:#fff;width:44px;height:44px;border-radius:10px;font-size:20px;cursor:pointer;align-items:center;justify-content:center}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:20px 20px 80px}
+  .menu-toggle{display:flex}
+  .hero h1{font-size:26px}
+  .answer-inner{padding-left:24px}
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px}
+
+/* Search */
+.search-box{margin:12px 20px;position:relative}
+.search-box input{width:100%;padding:10px 14px 10px 36px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#fff;font-size:13px;outline:none}
+.search-box input:focus{border-color:var(--primary)}
+.search-box::before{content:"🔍";position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px}
+
+/* Flashcard */
+.flash-btn{position:fixed;bottom:24px;right:180px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;border:none;padding:14px 28px;border-radius:50px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 4px 20px rgba(162,155,254,.4);z-index:200;transition:transform .2s}
+.flash-btn:hover{transform:scale(1.05)}
+.flashcard-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;align-items:center;justify-content:center}
+.flashcard-overlay.active{display:flex}
+.flashcard{background:var(--surface);border-radius:16px;padding:40px;max-width:700px;width:90%;max-height:85vh;overflow-y:auto;position:relative;text-align:center}
+.flashcard .fc-q{font-size:18px;font-weight:600;margin:20px 0;min-height:60px}
+.flashcard .fc-a{color:var(--text-dim);font-size:15px;text-align:left;display:none;margin-top:20px;line-height:1.8}
+.flashcard .fc-a.visible{display:block}
+.fc-show{padding:12px 32px;background:var(--green);color:var(--bg);border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin:10px 5px}
+.fc-nav{padding:12px 24px;background:rgba(255,255,255,.08);color:var(--text);border:none;border-radius:8px;font-size:14px;cursor:pointer;margin:10px 5px}
+.fc-nav:hover{background:rgba(255,255,255,.12)}
+.fc-counter{color:var(--text-dim);font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <h2>📚 Зачёт УИП</h2>
+    <small>30 вопросов • 5 блоков</small>
+  </div>
+  <div class="search-box"><input type="text" placeholder="Поиск по вопросам..." oninput="searchQuestions(this.value)"></div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-text" id="progressText">Изучено: 0 / 30</div>
+  <nav id="sidebarNav"></nav>
+</aside>
+
+<main class="main">
+  <div class="hero">
+    <h1>Управление информатизацией предприятия</h1>
+    <p>Все 30 вопросов к зачёту с подробными ответами. Читай, запоминай, проверяй себя.</p>
+  </div>
+  <div id="content"></div>
+</main>
+
+<button class="flash-btn" onclick="startFlashcards()">🃏 Карточки</button>
+<button class="quiz-btn" onclick="startQuiz()">⚡ Тест</button>
+
+<div class="quiz-overlay" id="quizOverlay">
+  <div class="quiz-box" id="quizBox"></div>
+</div>
+
+<div class="flashcard-overlay" id="flashOverlay">
+  <div class="flashcard" id="flashCard"></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    block: 1, blockTitle: "Общие основы информатизации и ИТ-управления", blockClass: "block-1",
+    questions: [
+      {
+        id: 1,
+        title: "Ключевые этапы информатизации предприятия и их влияние на эффективность",
+        answer: `<h4>Этапы информатизации</h4>
+<ol>
+<li><strong>Описание и анализ текущих бизнес-процессов</strong> — исследуем, как работает компания сейчас. Без этого невозможно определить, что автоматизировать.</li>
+<li><strong>Моделирование системы управления БП (BPM)</strong> — применяем процессный подход, строим модели AS-IS и TO-BE.</li>
+<li><strong>Оптимизация и реинжиниринг БП</strong> — убираем лишнее, ускоряем процессы, снижаем затраты.</li>
+<li><strong>Функциональное моделирование</strong> (системный подход, IDEF0) — описываем функции предприятия и их связи.</li>
+<li><strong>Внедрение информационных систем</strong> — ставим ERP, CRM и другие системы.</li>
+<li><strong>Формирование ИТ-инфраструктуры и организация ИТ-службы</strong> — серверы, сети, рабочие станции, ИТ-специалисты.</li>
+<li><strong>Оптимизация работы ИТ-инфраструктуры</strong> — применяем ITIL/ITSM для повышения качества.</li>
+<li><strong>Вывод на аутсорсинг</strong> (при необходимости).</li>
+</ol>
+<div class="key-point"><strong>Ключевая мысль:</strong> каждый этап снижает затраты, ускоряет принятие решений, повышает конкурентоспособность. Пропуск этапов ведёт к хаосу — например, внедрение ИС без анализа процессов = автоматизация неэффективных процессов.</div>`
+      },
+      {
+        id: 2,
+        title: "Проблемы при организации ИТ-службы и их влияние на бизнес-процессы",
+        answer: `<h4>Основные проблемы</h4>
+<ul>
+<li><strong>Разрушительное влияние сбоев</strong> — простои ИТ-систем останавливают бизнес (не работает 1С → бухгалтерия стоит).</li>
+<li><strong>Низкий уровень ИТ-сервисов</strong> — пользователи не получают нужного качества обслуживания.</li>
+<li><strong>Недовольство пользователей</strong> — сотрудники не могут нормально работать, падает мотивация.</li>
+<li><strong>Неэффективное использование ИТ-специалистов</strong> — айтишники занимаются рутиной вместо развития.</li>
+<li><strong>Неэффективное управление ИТ-инфраструктурой</strong> — нет мониторинга, нет документации.</li>
+<li><strong>Высокая стоимость ИТ-поддержки</strong> — деньги тратятся, а результата нет.</li>
+<li><strong>Отсутствие процедур контроля качества</strong> — нет метрик, нет SLA.</li>
+</ul>
+<div class="key-point"><strong>Влияние на бизнес:</strong> растут издержки, падает скорость обслуживания клиентов, теряется конкурентоспособность.</div>`
+      },
+      {
+        id: 3,
+        title: "Необходимость системного подхода в управлении и примеры его применения",
+        answer: `<h4>Суть системного подхода</h4>
+<p><strong>Системный подход</strong> — организация рассматривается как <em>система</em>, т.е. совокупность взаимосвязанных элементов, обладающая входом, выходом и связью с окружающей средой.</p>
+<h4>Свойства организации как системы</h4>
+<ul>
+<li>Целенаправленность</li>
+<li>Делимость</li>
+<li>Целостность</li>
+<li>Сложность</li>
+<li>Различие элементов</li>
+<li>Структурированность</li>
+</ul>
+<h4>Зачем нужен</h4>
+<ul>
+<li>Позволяет видеть организацию <strong>целиком</strong>, а не по отдельным частям.</li>
+<li>Учитывает <strong>взаимосвязи</strong> между подразделениями.</li>
+<li>Помогает понять, как изменение в одной части влияет на всю систему.</li>
+</ul>
+<h4>Примеры</h4>
+<ul>
+<li><strong>Модель «чёрного ящика»</strong> — организация преобразует потоки ресурсов (материальных, энергетических, информационных) в продукцию/услуги.</li>
+<li><strong>Дерево целей</strong> — стратегические цели декомпозируются на тактические и операционные.</li>
+<li><strong>IDEF0</strong> — система описывается как набор взаимосвязанных функций.</li>
+</ul>`
+      },
+      {
+        id: 4,
+        title: "Процессный подход к управлению ИТ-сервисами. Отличие ITIL и ITSM",
+        answer: `<h4>Процессный подход</h4>
+<p>Деятельность компании рассматривается как <strong>система взаимосвязанных процессов</strong>, связанных с миссией и целями организации. Преимущества: повышение качества взаимодействия, сокращение времени, снижение издержек.</p>
+<h4>ITIL vs ITSM</h4>
+<table>
+<tr><th>ITIL</th><th>ITSM</th></tr>
+<tr><td>Information Technology Infrastructure <strong>Library</strong></td><td>IT Service <strong>Management</strong></td></tr>
+<tr><td><strong>Библиотека лучших практик</strong> — набор рекомендаций</td><td><strong>Подход к управлению</strong> ИТ-услугами на практике</td></tr>
+<tr><td>Разработана Правительством Великобритании</td><td>Реализуется поставщиками ИТ-услуг</td></tr>
+<tr><td>Описывает <em>что и как</em> делать</td><td><em>Реальное применение</em> этих практик</td></tr>
+</table>
+<div class="key-point"><strong>Аналогия:</strong> ITIL — это «книга рецептов» (теория), ITSM — это сам «процесс готовки» (практика). ITIL содержит 10 процессов и 1 функцию (Service Desk), описанных в 2 книгах: «Поддержка сервисов» и «Предоставление сервисов».</div>`
+      },
+      {
+        id: 5,
+        title: "Роль ИТ-инфраструктуры в поддержке бизнес-процессов и примеры оптимизации",
+        answer: `<h4>Что такое ИТ-инфраструктура</h4>
+<p>Организационно-техническое объединение программных, вычислительных и телекоммуникационных средств, связей между ними и эксплуатационного персонала.</p>
+<p><strong>Элементы:</strong> серверы, рабочие станции, принтеры, ПО, сети передачи данных, телефонные станции.</p>
+<h4>4 типа ИТ-инфраструктуры</h4>
+<table>
+<tr><th>Тип</th><th>Характеристика</th></tr>
+<tr><td><strong>Базовый</strong></td><td>Ручное сопровождение, разрозненные рабочие места, нет координации</td></tr>
+<tr><td><strong>Стандартизированный</strong></td><td>Централизованное управление, автоматизированные базовые процессы, антивирусы</td></tr>
+<tr><td><strong>Рациональный</strong></td><td>Консолидированная инфраструктура, мониторинг серверов, VPN, групповые политики</td></tr>
+<tr><td><strong>Динамический</strong></td><td>Полная автоматизация, автоматическое тестирование совместимости</td></tr>
+</table>
+<div class="key-point"><strong>Пример оптимизации:</strong> переход от базового к стандартизированному — внедрение Active Directory, автоматическое обновление ПО, централизованное резервное копирование.</div>`
+      }
+    ]
+  },
+  {
+    block: 2, blockTitle: "ITIL/ITSM и управление ИТ-сервисами", blockClass: "block-2",
+    questions: [
+      {
+        id: 6,
+        title: "Функции службы поддержки (Service Desk) и её взаимодействие",
+        answer: `<h4>Service Desk — это функция, не процесс!</h4>
+<ul>
+<li><strong>Единая точка контакта</strong> с пользователем.</li>
+<li><strong>Регистрирует все инциденты</strong> — ни одно обращение не теряется.</li>
+<li><strong>Координирует выполнение запросов</strong> — направляет нужным специалистам.</li>
+</ul>
+<h4>Каналы обращений</h4>
+<p>Телефон, электронная почта, интернет-запросы, события от ПО/оборудования.</p>
+<h4>Взаимодействие</h4>
+<ul>
+<li>С <strong>пользователями</strong> — принимает обращения, даёт ответы, информирует о статусе.</li>
+<li>С <strong>ИТ-службой</strong> — передаёт инциденты на 2-ю/3-ю линию, координирует работу.</li>
+<li>С <strong>руководством</strong> — предоставляет отчётность, статистику по инцидентам.</li>
+</ul>`
+      },
+      {
+        id: 7,
+        title: "Три линии поддержки: различия и распределение задач",
+        answer: `<table>
+<tr><th>Линия</th><th>Кто</th><th>Что делает</th></tr>
+<tr><td><strong>1-я</strong></td><td>Операторы Service Desk</td><td>Регистрация инцидента, начальная поддержка, попытка решить по базе знаний</td></tr>
+<tr><td><strong>2-я</strong></td><td>ИТ-специалисты (сисадмины)</td><td>Глубокий анализ и диагностика, решение технически сложных инцидентов</td></tr>
+<tr><td><strong>3-я</strong></td><td>Эксперты, разработчики, вендоры</td><td>Самые сложные проблемы, требующие глубокой экспертизы или доступа к исходному коду</td></tr>
+</table>
+<div class="key-point"><strong>Логика:</strong> каждый инцидент проходит анализ → если есть решение — сервис восстанавливается → если нет — передаётся на следующую линию → если и 3-я не может — передаётся в управление проблемами.</div>`
+      },
+      {
+        id: 8,
+        title: "Управление инцидентами и минимизация влияния сбоев",
+        answer: `<h4>Что такое инцидент</h4>
+<p><strong>Инцидент</strong> — любое событие, которое не является частью нормальной работы ИТ-сервиса и приводит к его прерыванию или снижению качества.</p>
+<h4>Цель</h4>
+<p>Максимально быстрое <strong>восстановление работы</strong> ИТ-сервисов и <strong>минимизация последствий</strong>.</p>
+<h4>Как минимизирует влияние</h4>
+<ul>
+<li>Сокращение негативного воздействия сбоев за счёт быстрой реакции.</li>
+<li>Доступность управленческой информации (соблюдение SLA, качество ИТ-услуг).</li>
+<li>Эффективное распределение загрузки между специалистами.</li>
+<li>Исключение потери или некорректной обработки инцидентов.</li>
+</ul>
+<h4>Процесс</h4>
+<p><em>Регистрация → Начальная поддержка → Анализ и диагностика → Решение → Восстановление → Закрытие</em></p>`
+      },
+      {
+        id: 9,
+        title: "Управление проблемами и его влияние на качество ИТ-сервиса",
+        answer: `<h4>Ключевые понятия</h4>
+<ul>
+<li><strong>Проблема</strong> — неизвестная корневая причина одного или нескольких инцидентов.</li>
+<li><strong>Известная ошибка</strong> — проблема, для которой найдена причина и определён обходной путь.</li>
+</ul>
+<h4>Два подпроцесса</h4>
+<ol>
+<li><strong>Управление разрешением проблем:</strong> выявление → классификация → исследование → разрешение и закрытие.</li>
+<li><strong>Управление разрешением ошибок:</strong> выявление ошибки → поиск причин → запись способа устранения → закрытие.</li>
+</ol>
+<h4>Влияние на качество</h4>
+<ul>
+<li>Сокращение количества инцидентов.</li>
+<li>Минимизация повторяющихся инцидентов.</li>
+<li>Повышение доли инцидентов, решаемых на 1-й линии (накопление базы знаний).</li>
+</ul>
+<div class="key-point"><strong>Разница с инцидентами:</strong> управление инцидентами — «тушим пожар» (быстро восстанавливаем), управление проблемами — «ищем причину пожара» (предотвращаем повторение).</div>`
+      },
+      {
+        id: 10,
+        title: "Управление изменениями и роль комитета по изменениям (CAB)",
+        answer: `<h4>Цель</h4>
+<p>Обеспечивать эффективное выполнение изменений в установленное время с <strong>минимальным риском</strong>.</p>
+<h4>Задачи</h4>
+<ul>
+<li>Сокращение негативного влияния изменений на бизнес.</li>
+<li>Сокращение неудачных и «ненужных» изменений.</li>
+<li>Возможность лёгкого отката.</li>
+<li>Соответствие ИТ-сервисов бизнес-требованиям.</li>
+</ul>
+<h4>Процесс</h4>
+<p><em>Запрос на изменение → Стандартное? → Если да — предопределённые процедуры. Если нет — Срочное? → Если да — срочные изменения. Если нет — встреча CAB → решение → реализация → оценка после реализации (PIR) → закрытие.</em></p>
+<h4>CAB (Change Advisory Board)</h4>
+<p>Комитет по изменениям — группа экспертов, которая оценивает запросы, принимает решения об одобрении/отклонении, определяет приоритет и расписание. <strong>CAB/EC</strong> — экстренный комитет для срочных изменений.</p>`
+      },
+      {
+        id: 11,
+        title: "Управление релизами и процесс внедрения новых версий ПО",
+        answer: `<h4>Цель</h4>
+<p>Планирование и контроль распространения ПО и аппаратного обеспечения (АО).</p>
+<h4>Задачи</h4>
+<ul>
+<li>Увеличение доли релизов без негативных последствий.</li>
+<li>Минимизация последствий из-за несогласованности ПО и АО.</li>
+<li>Повышение качества ПО и АО за счёт корректного планирования, сборки и тестирования.</li>
+</ul>
+<h4>Процесс внедрения</h4>
+<ol>
+<li>Политика выпуска релизов</li>
+<li>Планирование выпуска</li>
+<li>Проектирование и разработка / заказ и приобретение ПО</li>
+<li>Построение и сборка релиза</li>
+<li>Тестирование</li>
+<li>Подтверждение выпуска</li>
+<li>Планирование развёртывания</li>
+<li>Подготовительные мероприятия и обучение</li>
+<li>Распространение и установка</li>
+</ol>
+<div class="key-point"><strong>Три окружения:</strong> Разработка → Тестовое → Рабочее. Используются <strong>CMDB</strong> (база конфигураций) и <strong>DSL</strong> (библиотека эталонного ПО).</div>`
+      },
+      {
+        id: 12,
+        title: "Управление конфигурацией. CMDB и её использование",
+        answer: `<h4>Цель</h4>
+<p>Предоставлять точную информацию об элементах конфигурации, контролировать изменения в ПО, повышать безопасность.</p>
+<h4>Ключевые понятия</h4>
+<ul>
+<li><strong>Элемент конфигурации (ЭК)</strong> — любой компонент ИТ-инфраструктуры под контролем (сервер, ПО, лицензия, документ).</li>
+<li><strong>CMDB</strong> (Configuration Management Database) — база данных, содержащая записи обо всех ЭК, связи между ними, историю изменений, статус.</li>
+</ul>
+<h4>Процесс</h4>
+<ol>
+<li>Планирование управления конфигурацией</li>
+<li>Идентификация элементов конфигурации</li>
+<li>Контроль и регистрация ЭК</li>
+<li>Отчётность по состоянию</li>
+<li>Верификация и аудит</li>
+</ol>
+<div class="key-point"><strong>Зачем CMDB:</strong> быстро определить, какие компоненты затронуты при сбое, какие зависимости существуют, что нужно изменить при обновлении.</div>`
+      },
+      {
+        id: 13,
+        title: "Управление уровнем сервисов (SLA, OLA, UC)",
+        answer: `<h4>Цель</h4>
+<p>Составлять, отслеживать и контролировать соглашения об уровне сервиса.</p>
+<h4>Три типа соглашений</h4>
+<table>
+<tr><th>Тип</th><th>Расшифровка</th><th>Суть</th></tr>
+<tr><td><strong>SLA</strong></td><td>Service Level Agreement</td><td>Соглашение между <em>заказчиком</em> и <em>поставщиком ИТ-услуг</em></td></tr>
+<tr><td><strong>OLA</strong></td><td>Operational Level Agreement</td><td><em>Внутреннее</em> соглашение между подразделениями ИТ-службы</td></tr>
+<tr><td><strong>UC</strong></td><td>Underpinning Contract</td><td><em>Формальный договор</em> с внешним поставщиком</td></tr>
+</table>
+<div class="key-point"><strong>Пример:</strong> SLA: «почта доступна 99.9% времени». OLA: «сисадмины реагируют на сбой почты за 15 мин». UC: «провайдер обеспечивает канал с доступностью 99.95%».</div>`
+      },
+      {
+        id: 14,
+        title: "Управление ИТ-финансами",
+        answer: `<h4>Цель</h4>
+<p>Предоставление данных для экономического контроля и финансового планирования. Обеспечение соответствия <strong>затрат на ИТ</strong> получаемым <strong>бизнес-преимуществам</strong>.</p>
+<h4>Три составляющих</h4>
+<ol>
+<li><strong>Бюджетирование</strong> — убедиться, что есть средства для ИТ, что согласованные уровни сервисов могут быть выполнены.</li>
+<li><strong>Финансовый учёт и отчётность</strong> — сбор информации для обоснования затрат, финансовый анализ (модель затрат).</li>
+<li><strong>Ценообразование (Charging)</strong> — определение политики ценообразования, планирование инвестиций на основе возврата вложений.</li>
+</ol>
+<div class="key-point"><strong>Ключевые понятия:</strong> единица затрат, центры затрат.</div>`
+      },
+      {
+        id: 15,
+        title: "Управление доступностью, мощностями и непрерывностью ИТ-сервисов",
+        answer: `<h4>Управление доступностью</h4>
+<ul>
+<li><strong>Цель:</strong> обеспечивать доступность ИТ-услуг по требованиям заказчика.</li>
+<li><strong>Метрики:</strong> <em>MTBSI</em> (среднее время между инцидентами), <em>MTTR</em> (среднее время восстановления).</li>
+</ul>
+<h4>Управление мощностями</h4>
+<ul>
+<li><strong>Цель:</strong> обеспечение ресурсами — нужное количество, в нужное время, эффективно по затратам.</li>
+<li><strong>3 уровня:</strong> для бизнеса, для сервисов, для ресурсов.</li>
+<li>Включает: управление запросами (прогнозирование), загрузкой (мониторинг), ресурсами и производительностью.</li>
+</ul>
+<h4>Управление непрерывностью</h4>
+<ul>
+<li><strong>Цель:</strong> обеспечение работы сервисов в чрезвычайных ситуациях.</li>
+<li><strong>4 фазы:</strong> инициация → сбор требований и стратегия → реализация → выполнение.</li>
+<li><strong>Виды резерва:</strong> холодный (восстановление за дни), горячий (за минуты/часы).</li>
+</ul>`
+      }
+    ]
+  },
+  {
+    block: 3, blockTitle: "Бизнес-процессы и BPM", blockClass: "block-3",
+    questions: [
+      {
+        id: 16,
+        title: "Основные этапы моделирования бизнес-процессов в BPMN",
+        answer: `<h4>5 категорий элементов BPMN</h4>
+<ol>
+<li><strong>Элементы потока</strong> — события (стартовое, промежуточное, конечное), процессы (задачи, подпроцессы), шлюзы (AND, XOR, OR).</li>
+<li><strong>Данные</strong> — объекты данных, базы данных.</li>
+<li><strong>Соединяющие элементы</strong> — потоки управления, потоки сообщений, ассоциации.</li>
+<li><strong>Зоны ответственности</strong> — пулы (содержат процесс) и дорожки (исполнители).</li>
+<li><strong>Артефакты</strong> — сноски, примечания.</li>
+</ol>
+<h4>Этапы моделирования</h4>
+<ol>
+<li>Определить границы процесса (начало и конец).</li>
+<li>Определить участников (пулы и дорожки).</li>
+<li>Описать последовательность шагов (задачи, события).</li>
+<li>Добавить точки ветвления (шлюзы).</li>
+<li>Определить потоки данных и сообщений.</li>
+<li>Проверить модель на полноту и корректность.</li>
+</ol>
+<div class="key-point"><strong>Шлюзы:</strong> AND (параллельно все) • XOR (только один путь) • OR (один или несколько путей)</div>`
+      },
+      {
+        id: 17,
+        title: "Составляющие бизнес-процессов и их классификация по уровням",
+        answer: `<h4>Составляющие БП</h4>
+<ul>
+<li><strong>Вход</strong> — ресурсы, которые потребляются или преобразуются.</li>
+<li><strong>Выход</strong> — продукт/услуга для потребителя.</li>
+<li><strong>Владелец процесса</strong> — должностное лицо, управляющее процессом.</li>
+<li><strong>Исполнители</strong> — сотрудники, выполняющие действия.</li>
+<li><strong>Ресурсы</strong> — материальные, информационные, человеческие.</li>
+</ul>
+<h4>Классификация</h4>
+<ul>
+<li><strong>Основные</strong> — создают добавленную стоимость, за них клиент платит (производство, продажи).</li>
+<li><strong>Сопутствующие</strong> — побочная деятельность, тоже приносящая доход.</li>
+<li><strong>Вспомогательные</strong> — обеспечивают выполнение основных БП.</li>
+<li><strong>Обеспечивающие</strong> — жизнеобеспечение всех БП (ИТ, бухгалтерия, HR).</li>
+<li><strong>Управляющие</strong> — стратегическое, оперативное, текущее планирование.</li>
+<li><strong>Процессы развития</strong> — совершенствование продуктов, технологий.</li>
+</ul>
+<div class="key-point"><strong>Иерархия APQCs:</strong> Категории → Группы процессов → Процессы → Виды деятельности (операции).</div>`
+      },
+      {
+        id: 18,
+        title: "Модель AS-IS и TO-BE. Как они помогают в оптимизации",
+        answer: `<h4>AS-IS («Как есть»)</h4>
+<p>Модель <strong>текущего состояния</strong> бизнес-процесса. Описывает, что происходит на самом деле. Строится на основе интервью с руководителями и сотрудниками.</p>
+<h4>TO-BE («Как должно быть»)</h4>
+<p>Модель <strong>целевого состояния</strong> — оптимизированный процесс.</p>
+<h4>Как помогают</h4>
+<ol>
+<li>AS-IS выявляет «узкие места», дублирование, лишние шаги.</li>
+<li>Сравнение AS-IS и TO-BE показывает, <strong>что именно</strong> нужно изменить.</li>
+<li>TO-BE задаёт цель, к которой нужно прийти.</li>
+<li>Разрыв между ними определяет объём работ по реинжинирингу.</li>
+</ol>
+<div class="key-point"><strong>Важно:</strong> некоторые консультанты пропускают AS-IS и сразу предлагают TO-BE — это рискованно, можно не учесть реальные особенности работы.</div>`
+      },
+      {
+        id: 19,
+        title: "Методы оптимизации бизнес-процессов",
+        answer: `<h4>Два основных подхода</h4>
+<ol>
+<li><strong>Постепенный (пошаговый)</strong> — непрерывное усовершенствование в рамках существующей оргструктуры, незначительные вложения.</li>
+<li><strong>Кардинальный (реинжиниринг)</strong> — фундаментальное переосмысление и радикальное перепроектирование БП.</li>
+</ol>
+<h4>Конкретные методы</h4>
+<ul>
+<li><strong>Вертикальное сжатие</strong> — наделение сотрудника полномочиями самостоятельного принятия решений.</li>
+<li><strong>Горизонтальное сжатие</strong> — сокращение участников процесса и ускорение выполнения.</li>
+<li><strong>SWOT-анализ</strong> — сильные/слабые стороны, возможности и риски.</li>
+<li><strong>Анализ непрерывности</strong> — изучение последовательности операций.</li>
+<li><strong>Имитационное моделирование</strong> — моделирование динамики процесса.</li>
+<li><strong>Метод «5 Почему?»</strong> — поиск корневых причин проблем.</li>
+<li><strong>Диаграмма Исикавы</strong> («Рыбья кость») — визуализация причинно-следственных связей.</li>
+</ul>`
+      },
+      {
+        id: 20,
+        title: "Оценка результатов оптимизации и используемые показатели",
+        answer: `<h4>Критерии эффективности</h4>
+<ol>
+<li><strong>Результативность</strong> — достигает ли процесс своей цели.</li>
+<li><strong>Стоимость</strong> — сколько стоит выполнение процесса.</li>
+<li><strong>Время реализации</strong> — сколько длится процесс.</li>
+<li><strong>Качество выполнения</strong> — соответствует ли результат требованиям.</li>
+<li><strong>Фрагментация</strong> — насколько процесс раздроблен между исполнителями.</li>
+</ol>
+<h4>Методы оценки</h4>
+<ul>
+<li>Мониторинг KPI.</li>
+<li>Имитационное моделирование.</li>
+<li>Сравнение метрик AS-IS и TO-BE.</li>
+<li>Оценка по ГОСТ Р ИСО/МЭК 15504-2-2009 — 6-балльная шкала зрелости (от «неполного» до «оптимизирующего»).</li>
+</ul>
+<h4>Этапы внедрения</h4>
+<p><em>Согласование TO-BE со смежными процессами → Согласование с заинтересованными лицами → Опытная эксплуатация → Корректировка → Окончательное внедрение.</em></p>`
+      }
+    ]
+  },
+  {
+    block: 4, blockTitle: "Функциональное моделирование и IDEF0", blockClass: "block-4",
+    questions: [
+      {
+        id: 21,
+        title: "Цель функционального моделирования и определение точки зрения",
+        answer: `<h4>Суть</h4>
+<p>Система описывается как набор <strong>взаимосвязанных функций</strong> (действий), каждая из которых преобразует входные объекты в выходные. Функции исследуются <strong>независимо от их носителей</strong> — отделение функциональной структуры от организационной.</p>
+<h4>Цель</h4>
+<p>Понять, <strong>что делает</strong> система, а не <strong>кто</strong> это делает. Сравнить функциональную структуру с фактической организационной → выработать предложения по совершенствованию.</p>
+<h4>Точка зрения</h4>
+<p>Позиция, с которой рассматривается система. Определяет, какие аспекты будут видны в модели.</p>
+<ul>
+<li>Должна быть <strong>фиксирована для всех элементов</strong> модели.</li>
+<li>Один объект с разных точек зрения → разные наборы диаграмм.</li>
+</ul>
+<div class="key-point"><strong>Пример:</strong> БП «Продавать товар» с точки зрения <em>продавца</em> покажет одни функции, с точки зрения <em>покупателя</em> — другие.</div>
+<p>Также определяются: цель моделирования, границы (вширь и вглубь), целевая аудитория.</p>`
+      },
+      {
+        id: 22,
+        title: "Разница между логическим и физическим уровнем информационной модели",
+        answer: `<table>
+<tr><th>Логический уровень (IDEF1)</th><th>Физический уровень (IDEF1X)</th></tr>
+<tr><td>Описывает <strong>информационные взаимосвязи</strong> между сущностями</td><td>Описывает <strong>реальную структуру данных</strong> в конкретной СУБД</td></tr>
+<tr><td>Оперирует: сущность, атрибут, связь</td><td>Оперирует: таблица, столбец, первичный/внешний ключ</td></tr>
+<tr><td><strong>Не зависит</strong> от конкретной СУБД</td><td><strong>Зависит</strong> от технологии (MySQL, PostgreSQL...)</td></tr>
+<tr><td>Отвечает: «Какая информация нужна?»</td><td>Отвечает: «Как данные хранятся физически?»</td></tr>
+</table>
+<div class="key-point"><strong>Аналогия:</strong> логическая модель — чертёж дома (планировка комнат), физическая — спецификация материалов (кирпич, бетон, арматура).</div>`
+      },
+      {
+        id: 23,
+        title: "Нормализация логической модели и её значение для проектирования ИС",
+        answer: `<h4>Что такое нормализация</h4>
+<p>Приведение структуры данных к оптимальному виду: устранение избыточности, устранение аномалий вставки/обновления/удаления.</p>
+<h4>Формы нормализации</h4>
+<ul>
+<li><strong>1НФ</strong> — все атрибуты атомарны (нет повторяющихся групп).</li>
+<li><strong>2НФ</strong> — все неключевые атрибуты полностью зависят от первичного ключа.</li>
+<li><strong>3НФ</strong> — нет транзитивных зависимостей (неключевые атрибуты не зависят друг от друга).</li>
+</ul>
+<h4>Значение для проектирования ИС</h4>
+<ul>
+<li>Обеспечивает целостность данных.</li>
+<li>Упрощает поддержку и модификацию БД.</li>
+<li>Снижает объём хранимых данных.</li>
+<li>Предотвращает ошибки при обновлении.</li>
+</ul>`
+      },
+      {
+        id: 24,
+        title: "Построение функциональной модели в IDEF0 и правила декомпозиции",
+        answer: `<h4>Основные элементы</h4>
+<ul>
+<li><strong>Функциональный блок</strong> — прямоугольник с именем (глагол) и номером.</li>
+<li><strong>Стрелки:</strong></li>
+</ul>
+<table>
+<tr><th>Стрелка</th><th>Откуда</th><th>Что означает</th></tr>
+<tr><td><strong>Input</strong></td><td>Слева</td><td>Что преобразуется функцией</td></tr>
+<tr><td><strong>Output</strong></td><td>Справа</td><td>Результат функции</td></tr>
+<tr><td><strong>Control</strong></td><td>Сверху</td><td>Управляющая информация (ограничения, инструкции)</td></tr>
+<tr><td><strong>Mechanism</strong></td><td>Снизу</td><td>Средства выполнения (люди, ПО, оборудование)</td></tr>
+</table>
+<h4>Правила декомпозиции</h4>
+<ol>
+<li>Начинаем с <strong>контекстной диаграммы А-0</strong> — один блок = вся система.</li>
+<li>Декомпозируем на <strong>3-6 подблоков</strong>.</li>
+<li>Граничные стрелки дочерней диаграммы = стрелки родительского блока.</li>
+<li>Каждый блок: минимум 1 выход + 1 управление.</li>
+<li>Нумерация: А0 → А1, А2... → А11, А12...</li>
+<li>Вся работа — на нижнем уровне.</li>
+</ol>
+<div class="key-point"><strong>Порядок определения стрелок:</strong> O → I → M → C. На контекстной диаграмме — не более 6 стрелок каждого типа.</div>`
+      },
+      {
+        id: 25,
+        title: "Пример трёхуровневой декомпозиции IDEF0",
+        answer: `<h4>Пример: «Продавать товар без аванса»</h4>
+<h4>Уровень 0 — контекстная диаграмма А-0</h4>
+<ul>
+<li>Блок А0: «Продавать товар, имеющийся в наличии, без аванса»</li>
+<li><strong>Входы:</strong> товар на складе, информация о товаре, информация о покупателе</li>
+<li><strong>Управление:</strong> Гражданский кодекс</li>
+<li><strong>Механизм:</strong> работники офиса и склада</li>
+<li><strong>Выход:</strong> денежные средства</li>
+</ul>
+<h4>Уровень 1 — декомпозиция А0</h4>
+<ul>
+<li><strong>А1:</strong> Заключить договор купли-продажи → договор</li>
+<li><strong>А2:</strong> Отгрузить товар → накладная</li>
+<li><strong>А3:</strong> Выписать счёт-фактуру → счёт-фактура</li>
+<li><strong>А4:</strong> Получить оплату → денежные средства</li>
+</ul>
+<h4>Уровень 2 — декомпозиция А1</h4>
+<ul>
+<li><strong>А11:</strong> Подготовить проект договора</li>
+<li><strong>А12:</strong> Согласовать условия с покупателем</li>
+<li><strong>А13:</strong> Подписать договор</li>
+</ul>
+<div class="key-point"><strong>Принцип:</strong> каждый уровень детализирует предыдущий, сохраняя все входы/выходы/управление/механизмы родительского блока.</div>`
+      }
+    ]
+  },
+  {
+    block: 5, blockTitle: "Проектирование ИТ-инфраструктуры", blockClass: "block-5",
+    questions: [
+      {
+        id: 26,
+        title: "Проектирование ИТ-инфраструктуры с учётом поддержки и защиты данных",
+        answer: `<h4>Этапы проектирования</h4>
+<ol>
+<li><strong>Аудит</strong> — инвентаризация и анализ имеющейся ИТ-инфраструктуры.</li>
+<li><strong>Постановка задачи</strong> — цели в зависимости от требований заказчика.</li>
+<li><strong>Разработка концепции</strong> — выбор оптимального варианта решения.</li>
+<li><strong>Разработка ТЗ</strong> — функционал, интеграция, масштабируемость, безопасность.</li>
+<li><strong>Разработка решения</strong> — список компонентов, сценарии взаимодействия.</li>
+<li><strong>Подбор оборудования</strong> — серверы, СХД, маршрутизаторы, системы безопасности.</li>
+<li><strong>Тестирование</strong> — проверка на работоспособность.</li>
+<li><strong>Низкоуровневый дизайн</strong> — схемы размещения оборудования, подключения сетей.</li>
+</ol>
+<h4>Поддержка пользователей</h4>
+<p>Service Desk, три линии поддержки, SLA.</p>
+<h4>Защита данных</h4>
+<p>Антивирусы, межсетевые экраны, VPN, резервное копирование, управление доступом, шифрование.</p>`
+      },
+      {
+        id: 27,
+        title: "Функции и информационные потоки ИТ-инфраструктуры в IDEF0",
+        answer: `<h4>Как моделируется в IDEF0</h4>
+<table>
+<tr><th>Тип стрелки</th><th>Примеры</th></tr>
+<tr><td><strong>Input</strong> (входы)</td><td>Запросы пользователей, данные для обработки, новое оборудование/ПО</td></tr>
+<tr><td><strong>Output</strong> (выходы)</td><td>Предоставленные ИТ-сервисы, отчёты, обработанные данные</td></tr>
+<tr><td><strong>Control</strong> (управление)</td><td>SLA, политики безопасности, регламенты, стандарты</td></tr>
+<tr><td><strong>Mechanism</strong> (механизмы)</td><td>ИТ-специалисты, серверы, сети, ПО</td></tr>
+</table>
+<h4>Типы связей между блоками</h4>
+<ul>
+<li><strong>Выход-вход</strong> — результат одного блока = вход другого.</li>
+<li><strong>Управление</strong> — результат одного блока управляет другим.</li>
+<li><strong>Обратная связь по управлению</strong> — результат влияет на управление предыдущим.</li>
+<li><strong>Обратная связь по входу</strong> — результат возвращается как вход.</li>
+<li><strong>Выход-механизм</strong> — результат одного блока = механизм другого.</li>
+</ul>`
+      },
+      {
+        id: 28,
+        title: "Состав и назначение компонентов ИТ-инфраструктуры",
+        answer: `<h4>Компоненты</h4>
+<ul>
+<li><strong>Серверы</strong> — работа приложений, хранение данных, почта.</li>
+<li><strong>Рабочие станции</strong> — компьютеры пользователей.</li>
+<li><strong>Сетевое оборудование</strong> — маршрутизаторы, коммутаторы, Wi-Fi.</li>
+<li><strong>ПО</strong> — ERP, CRM, MES, PDM, SCM, HRM, Doc's Flow, Work Flow.</li>
+<li><strong>СХД</strong> — системы хранения данных.</li>
+<li><strong>Средства безопасности</strong> — межсетевые экраны, антивирусы, VPN.</li>
+<li><strong>Средства коммуникации</strong> — цифровые АТС, видеоконференцсвязь.</li>
+</ul>
+<h4>Схемы визуализации</h4>
+<ul>
+<li><strong>Схема ИТ-инфраструктуры</strong> — физическая топология сети.</li>
+<li><strong>Схема информационных потоков</strong> — откуда данные, где хранятся, как обмениваются.</li>
+<li><strong>Схема взаимной зависимости</strong> сервисов и систем.</li>
+<li><strong>Схема информатизации</strong> — кто чем пользуется.</li>
+</ul>`
+      },
+      {
+        id: 29,
+        title: "Задачи системы управления и мониторинга ИТ-инфраструктуры",
+        answer: `<h4>Задачи</h4>
+<ul>
+<li><strong>Мониторинг серверов и сетевого оборудования</strong> — доступность, загрузка, производительность.</li>
+<li><strong>Автоматизация контроля</strong> функционирования ПО и АО.</li>
+<li><strong>Управление обновлениями</strong> — автоматическое распространение патчей.</li>
+<li><strong>Резервное копирование и восстановление</strong> — для всех серверов и рабочих станций.</li>
+<li><strong>Управление конфигурациями</strong> — ведение CMDB, инвентаризация.</li>
+<li><strong>Управление инцидентами</strong> — обнаружение сбоев, оповещение, эскалация.</li>
+<li><strong>Формирование отчётности</strong> — статистика по инцидентам, доступности.</li>
+<li><strong>Контроль соблюдения SLA</strong> — автоматическое отслеживание метрик (MTBSI, MTTR).</li>
+</ul>`
+      },
+      {
+        id: 30,
+        title: "Формирование плана развития ИТ-инфраструктуры",
+        answer: `<h4>Аспекты, которые необходимо учитывать</h4>
+<ol>
+<li><strong>Бизнес-требования</strong> — какие БП нужно поддерживать, какие новые появятся.</li>
+<li><strong>Текущее состояние</strong> — результаты аудита существующей инфраструктуры.</li>
+<li><strong>Масштабируемость</strong> — возможность роста без полной перестройки.</li>
+<li><strong>Отказоустойчивость</strong> — резервирование, планы восстановления.</li>
+<li><strong>Безопасность</strong> — защита данных, управление доступом.</li>
+<li><strong>Бюджет</strong> — соотношение затрат и бизнес-преимуществ.</li>
+<li><strong>Кадровая политика</strong> — наличие специалистов, обучение.</li>
+<li><strong>Интеграция</strong> — совместимость с существующими системами.</li>
+<li><strong>Стандарты</strong> — соответствие корпоративным стандартам ИТ.</li>
+</ol>
+<h4>Состав технической документации</h4>
+<ul>
+<li>ИТ-стратегия</li>
+<li>Стандарты организации в области ИТ</li>
+<li>Описание процессов ИТ-подразделения, SLA и регламенты</li>
+<li>Схема информатизации компании</li>
+<li>Схема информационных потоков</li>
+<li>Схема взаимной зависимости сервисов</li>
+<li>Корпоративный тезаурус</li>
+</ul>`
+      }
+    ]
+  }
+];
+
+// Quiz questions
+const QUIZ = [
+  {q:"Что такое ITIL?",opts:["Конкретный алгоритм действий","Библиотека лучших практик ИТ-процессов","Программное обеспечение для управления","Стандарт ISO"],correct:1},
+  {q:"Service Desk — это...",opts:["Процесс","Функция (служба)","База данных","Соглашение"],correct:1},
+  {q:"Сколько линий поддержки существует в ITIL?",opts:["2","3","4","5"],correct:1},
+  {q:"Что хранит CMDB?",opts:["Только серверы","Элементы конфигурации и связи между ними","Финансовые данные","Логи инцидентов"],correct:1},
+  {q:"SLA расшифровывается как...",opts:["Service Level Agreement","System Level Architecture","Service Logic Application","Standard Level Assessment"],correct:0},
+  {q:"Что такое реинжиниринг БП?",opts:["Постепенное улучшение","Фундаментальное переосмысление и радикальное перепроектирование","Автоматизация существующих процессов","Документирование процессов"],correct:1},
+  {q:"Сколько блоков должна содержать диаграмма IDEF0 (кроме А-0)?",opts:["1-2","3-6","7-10","Любое количество"],correct:1},
+  {q:"Стрелка Control в IDEF0 входит...",opts:["Слева","Справа","Сверху","Снизу"],correct:2},
+  {q:"Модель AS-IS описывает...",opts:["Целевое состояние","Текущее состояние","Идеальное состояние","Историческое состояние"],correct:1},
+  {q:"CAB — это...",opts:["Система мониторинга","Комитет по изменениям","База конфигураций","Соглашение об уровне сервиса"],correct:1},
+  {q:"MTTR — это метрика...",opts:["Управления мощностями","Управления доступностью","Управления финансами","Управления релизами"],correct:1},
+  {q:"OLA — это соглашение...",opts:["С внешним поставщиком","Между заказчиком и ИТ-службой","Внутреннее между подразделениями ИТ","Между разработчиками"],correct:2},
+  {q:"Какой тип ИТ-инфраструктуры — самый продвинутый?",opts:["Базовый","Стандартизированный","Рациональный","Динамический"],correct:3},
+  {q:"Стрелка Mechanism в IDEF0 означает...",opts:["Что преобразуется","Результат","Управляющая информация","Средства выполнения"],correct:3},
+  {q:"Проблема в ITIL — это...",opts:["Любой сбой","Неизвестная корневая причина инцидентов","Запрос пользователя","Плановое изменение"],correct:1},
+];
+
+// Render
+function render(){
+  let navHtml='';
+  let contentHtml='';
+  DATA.forEach(block=>{
+    navHtml+=`<div class="nav-block"><div class="nav-block-title">Блок ${block.block}</div>`;
+    contentHtml+=`<div class="block-section ${block.blockClass}" id="block${block.block}"><div class="block-title"><span class="icon">${['','🏢','⚙️','📊','📐','🖥️'][block.block]}</span>${block.blockTitle}</div>`;
+    block.questions.forEach(q=>{
+      navHtml+=`<a class="nav-link" data-id="${q.id}" onclick="scrollTo(${q.id})"><span class="nav-num">${q.id}</span><span>${q.title.substring(0,40)}...</span></a>`;
+      contentHtml+=`<div class="question-card" id="q${q.id}" data-id="${q.id}">
+        <div class="question-header" onclick="toggleCard(${q.id})">
+          <div class="q-number">${q.id}</div>
+          <div class="q-title">${q.title}</div>
+          <div class="q-check" onclick="event.stopPropagation();toggleLearned(${q.id})" title="Отметить как изученное">✓</div>
+          <div class="q-toggle">▼</div>
+        </div>
+        <div class="answer"><div class="answer-inner">${q.answer}</div></div>
+      </div>`;
+    });
+    navHtml+=`</div>`;
+    contentHtml+=`</div>`;
+  });
+  document.getElementById('sidebarNav').innerHTML=navHtml;
+  document.getElementById('content').innerHTML=contentHtml;
+  loadProgress();
+}
+
+function toggleCard(id){
+  const card=document.getElementById('q'+id);
+  card.classList.toggle('open');
+}
+
+function scrollTo(id){
+  const el=document.getElementById('q'+id);
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>{if(!el.classList.contains('open'))el.classList.add('open')},400);
+  document.querySelector('.sidebar').classList.remove('open');
+}
+
+// Learned tracking
+let learned=JSON.parse(localStorage.getItem('uip_learned')||'[]');
+function toggleLearned(id){
+  const idx=learned.indexOf(id);
+  if(idx>-1)learned.splice(idx,1);else learned.push(id);
+  localStorage.setItem('uip_learned',JSON.stringify(learned));
+  updateProgress();
+}
+function loadProgress(){
+  updateProgress();
+}
+function updateProgress(){
+  const pct=Math.round(learned.length/30*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=`Изучено: ${learned.length} / 30`;
+  document.querySelectorAll('.q-check').forEach(el=>{
+    const id=parseInt(el.closest('.question-card').dataset.id);
+    if(learned.includes(id)){el.classList.add('checked');el.closest('.question-card').classList.add('learned')}
+    else{el.classList.remove('checked');el.closest('.question-card').classList.remove('learned')}
+  });
+}
+
+// Search
+function searchQuestions(val){
+  val=val.toLowerCase();
+  document.querySelectorAll('.question-card').forEach(card=>{
+    const title=card.querySelector('.q-title').textContent.toLowerCase();
+    const answer=card.querySelector('.answer-inner').textContent.toLowerCase();
+    card.style.display=(title.includes(val)||answer.includes(val))?'':'none';
+  });
+  document.querySelectorAll('.nav-link').forEach(link=>{
+    const id=parseInt(link.dataset.id);
+    const card=document.getElementById('q'+id);
+    link.style.display=card.style.display;
+  });
+}
+
+// Quiz
+let quizIdx=0,quizScore=0,quizQuestions=[];
+function startQuiz(){
+  quizQuestions=[...QUIZ].sort(()=>Math.random()-.5).slice(0,10);
+  quizIdx=0;quizScore=0;
+  document.getElementById('quizOverlay').classList.add('active');
+  showQuizQuestion();
+}
+function showQuizQuestion(){
+  if(quizIdx>=quizQuestions.length){
+    document.getElementById('quizBox').innerHTML=`<button class="quiz-close" onclick="document.getElementById('quizOverlay').classList.remove('active')">✕</button>
+      <div class="quiz-score"><div class="big">${quizScore}/${quizQuestions.length}</div><p style="margin-top:12px;color:var(--text-dim)">
+      ${quizScore>=8?'Отлично! Ты готов к зачёту! 🎉':quizScore>=5?'Неплохо, но стоит повторить 📖':'Нужно ещё поучить 💪'}</p>
+      <button class="fc-show" onclick="startQuiz()" style="margin-top:20px">Пройти ещё раз</button></div>`;
+    return;
+  }
+  const q=quizQuestions[quizIdx];
+  let html=`<button class="quiz-close" onclick="document.getElementById('quizOverlay').classList.remove('active')">✕</button>
+    <p style="color:var(--text-dim);font-size:13px">Вопрос ${quizIdx+1} из ${quizQuestions.length}</p>
+    <h3>${q.q}</h3><div class="q-text"></div>`;
+  q.opts.forEach((opt,i)=>{
+    html+=`<button class="quiz-option" onclick="answerQuiz(${i},${q.correct})">${opt}</button>`;
+  });
+  html+=`<button class="quiz-next" id="quizNext" onclick="quizIdx++;showQuizQuestion()">Далее →</button>`;
+  document.getElementById('quizBox').innerHTML=html;
+}
+function answerQuiz(chosen,correct){
+  const opts=document.querySelectorAll('.quiz-option');
+  opts.forEach((o,i)=>{
+    o.classList.add('disabled');
+    if(i===correct)o.classList.add('correct');
+    if(i===chosen&&i!==correct)o.classList.add('wrong');
+  });
+  if(chosen===correct)quizScore++;
+  document.getElementById('quizNext').style.display='inline-block';
+}
+
+// Flashcards
+let fcIdx=0;
+let fcQuestions=[];
+function startFlashcards(){
+  fcQuestions=[];
+  DATA.forEach(b=>b.questions.forEach(q=>fcQuestions.push(q)));
+  fcIdx=0;
+  document.getElementById('flashOverlay').classList.add('active');
+  showFlashcard();
+}
+function showFlashcard(){
+  const q=fcQuestions[fcIdx];
+  document.getElementById('flashCard').innerHTML=`<button class="quiz-close" onclick="document.getElementById('flashOverlay').classList.remove('active')">✕</button>
+    <div class="fc-counter">${fcIdx+1} / ${fcQuestions.length}</div>
+    <div class="fc-q">${q.title}</div>
+    <button class="fc-show" onclick="document.querySelector('.fc-a').classList.add('visible');this.style.display='none'">Показать ответ</button>
+    <div class="fc-a">${q.answer}</div>
+    <div style="margin-top:20px">
+      <button class="fc-nav" onclick="fcIdx=Math.max(0,fcIdx-1);showFlashcard()">← Назад</button>
+      <button class="fc-nav" onclick="fcIdx=Math.min(fcQuestions.length-1,fcIdx+1);showFlashcard()">Вперёд →</button>
+      <button class="fc-nav" onclick="fcIdx=Math.floor(Math.random()*fcQuestions.length);showFlashcard()">🎲 Случайный</button>
+    </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
